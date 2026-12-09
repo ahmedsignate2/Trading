@@ -71,7 +71,7 @@ Workers Paid (5 $/mois) : l'offre gratuite risque de couper la synchronisation.
 
 ## Design
 
-Voir `DESIGN.md`. Polices Barlow sous licence OFL (`src/polices/LICENCE-OFL.txt`).
+Voir `DESIGN.md` et `design-system/veille-marches-publics/MASTER.md` (skill UI UX Pro Max). Police Plus Jakarta Sans sous licence OFL (`src/polices/LICENCE-OFL.txt`).
 
 ## Développement
 

@@ -78,7 +78,7 @@ test("page prospect et message", () => {
     ],
     exemple: { idweb: "1", objet: "Peinture école", texte: "## Compréhension du besoin\nTexte [à compléter]." } };
   const h = pages.pageRapport(env, p, r, "/r/peinture-martin-abcde/essai", "2026-12-09T10:00:00Z");
-  assert.ok(h.includes('aria-label="210 000 € de marchés publics pour vous en 30 jours"'));
+  assert.ok(h.includes('<h1><span class="chiffre">210 000 €</span> de marchés publics pour vous en 30 jours</h1>'));
   assert.ok(h.includes("210 000 €"));
   assert.ok(h.includes("Un de ces marchés est encore ouvert"));
   assert.ok(h.includes("11 jours restants"), "jours restants calculés à la date de visite");

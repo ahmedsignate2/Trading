@@ -1,6 +1,5 @@
 // Pages HTML rendues côté serveur : page « marchés ratés » d'un prospect et espace d'administration.
-// Direction : chaque marché est présenté comme un panneau de chantier (le panneau que tout patron du BTP
-// voit sur ses chantiers) ; jaune de signalisation et bleu institutionnel ; polices Barlow, hébergées ici.
+// Design : voir design-system/veille-marches-publics/MASTER.md (généré avec le skill UI UX Pro Max).
 import type { Env, MarcheRetenu, Prospect, Rapport } from "./types";
 
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, c =>
@@ -46,244 +45,263 @@ export function markdown(md: string): string {
 }
 
 // ---------- Styles ----------
+// Design system généré par le skill UI UX Pro Max : design-system/veille-marches-publics/MASTER.md
+// (motif Hero + Features + CTA, style verre dépoli clair, bleu de confiance + orange d'action, Plus Jakarta Sans).
 
-const POLICES = `
-@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(/polices/barlow-condensed-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(/polices/barlow-condensed-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(/polices/barlow-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(/polices/barlow-latin-600-normal.woff2) format("woff2")}`;
+const POLICES = [400, 600, 700, 800].map(w =>
+  `@font-face{font-family:"Plus Jakarta Sans";font-weight:${w};font-display:swap;src:url(/polices/plus-jakarta-sans-latin-${w}-normal.woff2) format("woff2")}`).join("\n");
 
 const BASE = `${POLICES}
-:root{--nuit:#0f2a47;--nuit2:#16385e;--signal:#ffc41f;--signal2:#ffd65c;--beton:#e6e9ed;--papier:#fff;--encre:#16202c;
---gris:#56606d;--trait:#cdd3da;--vert:#137a43;--vert-fond:#e2f3e9;--orange:#a84a0c;--orange-fond:#fff1e3;
---titre:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--texte:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
---dur-fast:120ms;--dur-base:200ms;--dur-reveal:700ms;--dur-hero:1000ms;--ease-standard:cubic-bezier(.2,0,0,1);
---ease-enter:cubic-bezier(.05,.7,.1,1);--ease-cine:cubic-bezier(.16,1,.3,1);--stagger:70ms}
+:root{--color-primary:#2563EB;--color-primary-fonce:#1D4ED8;--color-on-primary:#fff;--color-secondary:#3B82F6;
+--color-accent:#EA580C;--color-accent-survol:#F26B1F;--color-on-accent:#000;--color-background:#F8FAFC;--color-foreground:#1E293B;
+--color-card:#fff;--color-muted:#E9EFF8;--color-muted-foreground:#475569;--color-border:#E2E8F0;--color-destructive:#DC2626;--color-ring:#2563EB;
+--color-succes:#15803D;--color-succes-fond:#DCFCE7;--color-alerte:#B45309;--color-alerte-fond:#FEF3C7;
+--verre:rgba(255,255,255,.72);--verre-bord:rgba(255,255,255,.65);
+--font-heading:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--font-body:var(--font-heading);
+--space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px;
+--shadow-sm:0 1px 2px rgba(15,23,42,.05);--shadow-md:0 4px 6px rgba(15,23,42,.07),0 1px 3px rgba(15,23,42,.06);
+--shadow-lg:0 10px 15px rgba(15,23,42,.08),0 4px 6px rgba(15,23,42,.05);--shadow-xl:0 20px 25px rgba(15,23,42,.1),0 8px 10px rgba(15,23,42,.04);
+--rayon:12px;--duree:200ms;--courbe:cubic-bezier(.2,0,0,1)}
 *,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;font:400 17px/1.55 var(--texte);color:var(--encre);background:var(--beton)}
-h1,h2,h3{font-family:var(--titre);font-weight:700;line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
-p{margin:0}a{color:inherit}
-:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:4px}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font:400 16px/1.6 var(--font-body);color:var(--color-foreground);background:var(--color-background)}
+h1,h2,h3,h4{font-family:var(--font-heading);font-weight:800;line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}a{color:var(--color-primary-fonce)}
+:focus-visible{outline:3px solid var(--color-ring);outline-offset:2px;border-radius:6px}
 .conteneur{width:min(1160px,100% - 2.5rem);margin-inline:auto}
-.evitement{position:absolute;left:1rem;top:-4rem;z-index:20;background:var(--signal);color:var(--encre);padding:.7rem 1rem;border-radius:8px;font-weight:600}
+.evitement{position:absolute;left:1rem;top:-4rem;z-index:50;background:var(--color-primary);color:#fff;padding:.7rem 1rem;border-radius:8px;font-weight:600}
 .evitement:focus{top:1rem}
 .visuellement-cache{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.bouton{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:52px;padding:0 1.5rem;border-radius:10px;
-font:600 1.05rem/1 var(--texte);text-decoration:none;cursor:pointer;border:2px solid transparent;
-transition:transform var(--dur-fast) var(--ease-standard),background-color var(--dur-base) var(--ease-standard)}
-.bouton:hover{transform:translateY(-2px)}.bouton:active{transform:translateY(0) scale(.98)}
-.bouton.jaune{background:var(--signal);color:var(--encre)}.bouton.jaune:hover{background:var(--signal2)}
-.bouton.contour{border-color:currentColor;color:inherit;background:transparent}
-.bouton.bleu{background:var(--nuit);color:#fff}.bouton.bleu:hover{background:var(--nuit2)}
-/* Ombre décalée inspirée de Uiverse.io par andrew-demchenk0 (licence MIT) : le bouton « s'enfonce » au clic. */
-.bouton.relief{border-color:var(--encre);box-shadow:4px 4px 0 var(--encre);transition:transform var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard),background-color var(--dur-base) var(--ease-standard)}
-.bouton.relief:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--encre)}
-.bouton.relief:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--encre)}
-.fleche{display:inline-block;transition:transform var(--dur-base) var(--ease-standard)}
-.bouton:hover .fleche{transform:translateX(4px)}
-.bouton[aria-busy=true]{cursor:progress;opacity:.92}
-/* Spinner inspiré de Uiverse.io par mrhyddenn (licence MIT). */
-.rond{width:1.15em;height:1.15em;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:tourner 1s linear infinite}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.verre{background:var(--verre);border:1px solid var(--verre-bord);box-shadow:var(--shadow-lg),inset 0 0 0 1px rgba(226,232,240,.6);
+-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border-radius:16px}
+.bouton{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-sm);min-height:48px;padding:12px 24px;border-radius:8px;
+font:600 1rem/1.2 var(--font-body);text-decoration:none;cursor:pointer;border:2px solid transparent;
+transition:background-color var(--duree) var(--courbe),border-color var(--duree) var(--courbe),box-shadow var(--duree) var(--courbe),transform var(--duree) var(--courbe)}
+.bouton:hover{transform:translateY(-1px)}
+.bouton.action{background:var(--color-accent);color:var(--color-on-accent);box-shadow:0 6px 16px -6px rgba(234,88,12,.55)}
+.bouton.action:hover{background:var(--color-accent-survol)}
+.bouton.principal{background:var(--color-primary);color:var(--color-on-primary)}.bouton.principal:hover{background:var(--color-primary-fonce)}
+.bouton.secondaire{background:transparent;color:var(--color-primary-fonce);border-color:var(--color-primary)}
+.bouton.secondaire:hover{background:rgba(37,99,235,.08)}
+.bouton .ic{transition:transform var(--duree) var(--courbe)}.bouton:hover .fleche{transform:translateX(3px)}
+.bouton[aria-busy=true]{cursor:progress;opacity:.9}
+/* Spinner d'envoi inspiré de Uiverse.io par mrhyddenn (licence MIT). */
+.rond{width:18px;height:18px;border-radius:50%;border:3px solid rgba(0,0,0,.2);border-top-color:#000;animation:tourner .9s linear infinite}
 @keyframes tourner{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.bouton,.fleche{transition:none}.bouton:hover,.bouton:active,.bouton.relief:hover,.bouton.relief:active,.bouton:hover .fleche{transform:none}.rond{animation-duration:3s}}`;
+.marque{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;color:var(--color-foreground);text-decoration:none;letter-spacing:-.01em}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--color-secondary),var(--color-primary-fonce));color:#fff}
+.logo .ic{width:18px;height:18px}
+.entete{position:sticky;top:0;z-index:30;background:rgba(248,250,252,.78);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+border-bottom:1px solid rgba(226,232,240,.8)}
+.entete .conteneur{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);min-height:64px}
+.entete .droite{display:flex;align-items:center;gap:var(--space-md);color:var(--color-muted-foreground);font-size:.9rem}
+.entete .bouton{min-height:44px;padding:10px 18px;font-size:.95rem;white-space:nowrap}
+.marque{white-space:nowrap}
+@media(max-width:400px){.marque{font-size:.92rem;gap:8px}.entete .bouton{padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.bouton:hover,.bouton:hover .fleche{transform:none}.rond{animation-duration:2.4s}}`;
 
 const CSS_RAPPORT = `
-.barre{background:var(--nuit);color:#fff}
-.barre .conteneur{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:60px}
-.marque{display:flex;align-items:center;gap:.6rem;font:700 1.25rem/1 var(--titre);letter-spacing:.01em}
-.marque svg{flex:none}.barre .date{font-size:.92rem;color:#c3cfdd}
+/* Fond : halos de couleur derrière le verre */
+.fond{position:relative;isolation:isolate;overflow:hidden}
+.fond::before,.fond::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none}
+.fond::before{width:620px;height:620px;left:-180px;top:-220px;background:radial-gradient(circle,#93C5FD,transparent 70%)}
+.fond::after{width:520px;height:520px;right:-160px;top:80px;background:radial-gradient(circle,#FDBA74,transparent 70%);opacity:.45}
 
-/* Premier écran */
-.hero{background:var(--nuit);color:#fff;padding:clamp(1.5rem,5vw,4rem) 0 clamp(2.5rem,7vw,5.5rem);overflow:hidden}
-.hero .conteneur{display:grid;gap:clamp(2rem,4vw,3.5rem);align-items:center}
-@media(min-width:960px){.hero .conteneur{grid-template-columns:1.15fr .85fr}}
-.pour{font-size:1.1rem;color:#d5deea;margin-bottom:.6rem}.pour b{color:#fff;font-weight:600}
-.hero h1{font-size:clamp(2.3rem,1.2rem + 5.2vw,5.2rem);max-width:13ch}
-.hero h1 .chiffre{display:block;color:var(--signal);font-size:clamp(4.2rem,1rem + 15vw,10.5rem);line-height:.88;letter-spacing:-.03em;
-font-variant-numeric:tabular-nums;margin-bottom:.12em;white-space:nowrap}
-.hero .contexte{font-size:1.12rem;color:#d5deea;max-width:46ch;margin-top:1.3rem}
-.ouverts{display:flex;gap:.7rem;align-items:flex-start;margin-top:1.4rem;max-width:46ch;font-weight:600;font-size:1.1rem}
-.ouverts::before{content:"";flex:none;width:12px;height:12px;border-radius:50%;background:#3ddc84;margin-top:.45em;box-shadow:0 0 0 5px rgba(61,220,132,.18)}
-.actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.6rem}
-.precision{font-size:.92rem;color:#aebdcf;margin-top:1.1rem;max-width:52ch}
-@media(max-width:759px){.hero .conteneur{gap:1.6rem}.hero .contexte{font-size:1.05rem;margin-top:1rem}.ouverts{font-size:1.02rem;margin-top:1rem}
-.actions .bouton.contour{display:none}.precision{order:9}.barre .date{display:none}}
+/* Hero */
+.hero{padding:var(--space-3xl) 0 calc(var(--space-3xl) + 8px)}
+.hero .conteneur{display:grid;gap:var(--space-2xl);align-items:center}
+@media(min-width:1000px){.hero .conteneur{grid-template-columns:1.1fr .9fr}}
+.pastille-haut{display:inline-flex;align-items:center;gap:var(--space-sm);padding:6px 14px;border-radius:999px;font-size:.9rem;font-weight:600;
+color:var(--color-primary-fonce);background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.18)}
+.hero h1{font-size:clamp(2rem,1.2rem + 3.2vw,3.4rem);margin-top:var(--space-lg);max-width:18ch}
+.hero h1 .chiffre{display:block;font-size:clamp(2.8rem,1.4rem + 6vw,5.6rem);letter-spacing:-.035em;line-height:1.02;color:var(--color-primary-fonce);
+font-variant-numeric:tabular-nums;margin-bottom:6px}
+.hero .contexte{font-size:1.125rem;color:var(--color-muted-foreground);max-width:52ch;margin-top:var(--space-lg)}
+.ouverts{display:inline-flex;gap:10px;align-items:center;margin-top:var(--space-lg);padding:8px 14px;border-radius:10px;font-weight:600;
+background:var(--color-succes-fond);color:var(--color-succes)}
+.ouverts::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(21,128,61,.18)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--space-xl)}
+.precision{font-size:.875rem;color:var(--color-muted-foreground);margin-top:var(--space-md);max-width:60ch}
+@media (prefers-reduced-motion:no-preference){.js .hero .apparait{animation:apparaitre .6s var(--courbe) both}.js .hero .vedette{animation-delay:.12s}}
+@keyframes apparaitre{from{opacity:0;transform:translateY(12px)}}
 
-/* Le panneau de chantier */
-.panneau{background:var(--papier);color:var(--encre);border-radius:6px;box-shadow:0 1px 0 rgba(15,42,71,.08),0 18px 40px -22px rgba(15,42,71,.45);
-display:flex;flex-direction:column;overflow:hidden}
-.panneau .tete{background:var(--nuit);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:.8rem;
-padding:.65rem 1rem;font:700 1rem/1.1 var(--titre);letter-spacing:.06em}
-.panneau .tete .note{letter-spacing:.02em;font-size:.98rem;color:var(--signal)}
-.panneau .corps{padding:1.1rem 1.1rem 1.2rem;display:grid;gap:.9rem;flex:1}
-.panneau h3,.titre-panneau{font:700 1.45rem/1.1 var(--titre);text-wrap:balance}
-.panneau dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0;font-size:.98rem}
-.panneau dt{color:var(--gris)}.panneau dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.etat{font-weight:600}.etat.ouvert{color:var(--vert)}.etat.clos{color:var(--gris)}
-.pourquoi{border-left:4px solid var(--signal);padding:.1rem 0 .1rem .8rem}
-.attention{background:var(--orange-fond);color:var(--orange);border-radius:6px;padding:.55rem .75rem;font-weight:600;font-size:.97rem}
-.panneau .pied{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-top:1px solid var(--trait);padding:.4rem .4rem .4rem 1.1rem}
-.panneau .pied small{color:var(--gris)}
-.lien-avis{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem;font-weight:600;color:var(--nuit2);text-decoration:none;border-radius:8px}
-.lien-avis:hover{background:var(--beton)}
-.vedette{position:relative;transform:rotate(-1.4deg)}
-.vedette .poteaux{display:flex;justify-content:space-around;height:56px}
-.vedette .poteaux span{width:14px;background:linear-gradient(90deg,#9aa5b1,#c7ced6 45%,#8a96a3);border-radius:0 0 3px 3px}
-.vedette .panneau{border-radius:4px}
+/* Carte de marché */
+.marche{display:flex;flex-direction:column;overflow:hidden}
+.marche .haut{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);padding:var(--space-md) var(--space-lg) 0}
+.etiquette{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted-foreground)}
+.score{display:inline-flex;align-items:baseline;gap:2px;font-weight:800;color:var(--color-primary-fonce);background:rgba(37,99,235,.1);border-radius:999px;padding:4px 12px;font-size:.95rem}
+.score small{font-weight:600;font-size:.75rem;color:var(--color-muted-foreground)}
+.marche .corps{padding:var(--space-md) var(--space-lg) var(--space-lg);display:grid;gap:var(--space-md);flex:1;align-content:start}
+.marche h3,.titre-marche{font-size:1.125rem;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.infos{display:grid;gap:10px;margin:0;font-size:.95rem}
+.infos div{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start}
+.infos .ic{color:var(--color-muted-foreground);width:18px;height:18px;margin-top:3px}
+.infos dt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.infos dd{margin:0;overflow-wrap:anywhere}
+.etat{font-weight:600}.etat.ouvert{color:var(--color-succes)}.etat.clos{color:var(--color-muted-foreground)}
+.pourquoi{background:rgba(233,239,248,.7);border-radius:10px;padding:10px 14px;font-size:.95rem}
+.attention{display:flex;gap:10px;align-items:flex-start;background:var(--color-alerte-fond);color:var(--color-alerte);border-radius:10px;padding:10px 14px;font-weight:600;font-size:.92rem}
+.attention .ic{width:18px;height:18px;margin-top:2px}
+.marche .pied{display:flex;justify-content:space-between;align-items:center;gap:var(--space-md);border-top:1px solid var(--color-border);padding:6px 10px 6px var(--space-lg)}
+.marche .pied small{color:var(--color-muted-foreground)}
+.lien-avis{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;font-weight:600;text-decoration:none;border-radius:8px;cursor:pointer;
+transition:background-color var(--duree) var(--courbe)}
+.lien-avis .ic{width:16px;height:16px}.lien-avis:hover{background:rgba(37,99,235,.08)}
+.vedette .marche{box-shadow:var(--shadow-xl),inset 0 0 0 1px rgba(226,232,240,.6)}
 
 /* Sections */
-section.bloc{padding:clamp(3rem,8vw,6rem) 0}
-.bloc h2{font-size:clamp(2rem,1.3rem + 3vw,3.4rem);max-width:20ch}
-.bloc .intro{font-size:1.12rem;color:var(--gris);max-width:58ch;margin-top:.8rem}
-.grille-panneaux{display:grid;gap:1.4rem;margin-top:2.2rem}
-@media(min-width:760px){.grille-panneaux{grid-template-columns:repeat(2,1fr)}}
-.blanc{background:var(--papier)}
-.suite{margin-top:1.6rem}.suite summary{list-style:none;width:fit-content}.suite summary::-webkit-details-marker{display:none}
+section.bloc{padding:var(--space-3xl) 0}
+.titre-section{max-width:60ch}
+.surtitre{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--color-primary)}
+.bloc h2{font-size:clamp(1.75rem,1.2rem + 1.8vw,2.5rem);margin-top:var(--space-sm)}
+.bloc .intro{font-size:1.0625rem;color:var(--color-muted-foreground);margin-top:12px}
+.grille{display:grid;gap:var(--space-lg);margin-top:var(--space-xl)}
+@media(min-width:760px){.grille{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.grille.trois{grid-template-columns:repeat(3,1fr)}}
+.teinte{background:linear-gradient(180deg,rgba(233,239,248,.6),rgba(248,250,252,0))}
+.suite{margin-top:var(--space-lg)}.suite summary{list-style:none;width:fit-content}.suite summary::-webkit-details-marker{display:none}
 .suite[open] summary{display:none}
-.rates{list-style:none;padding:0;margin:2rem 0 0;border-top:2px solid var(--encre)}
-.rates li{display:grid;gap:.25rem 1.5rem;padding:1rem 0;border-bottom:1px solid var(--trait)}
-@media(min-width:760px){.rates li{grid-template-columns:1fr 11rem 9rem;align-items:baseline}}
-.rates .objet{font-weight:600}.rates .objet small{display:block;font-weight:400;color:var(--gris)}
-.rates .montant{font:700 1.25rem/1.2 var(--titre)}.rates .clos{color:var(--gris)}
-.rates a{text-decoration-thickness:1px;text-underline-offset:3px}
+
+/* Fonctionnement */
+.atout{padding:var(--space-lg);display:grid;gap:12px;align-content:start}
+.atout .icone{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(37,99,235,.1);color:var(--color-primary-fonce)}
+.atout h3{font-size:1.125rem;font-weight:700;letter-spacing:-.01em}.atout p{color:var(--color-muted-foreground)}
+.matin{display:grid;gap:var(--space-xl);align-items:center;margin-top:var(--space-2xl)}
+@media(min-width:1000px){.matin{grid-template-columns:.9fr 1.1fr}}
+.matin h3{font-size:1.375rem}.matin p{color:var(--color-muted-foreground);margin-top:12px}
+.mail{overflow:hidden;font-size:.95rem}
+.mail .entetes{padding:var(--space-md) var(--space-lg);border-bottom:1px solid var(--color-border);display:grid;gap:2px}
+.mail .entetes span{color:var(--color-muted-foreground);font-size:.875rem}.mail .entetes b{font-size:1.05rem}
+.mail ul{list-style:none;margin:0;padding:4px var(--space-lg) var(--space-md)}
+.mail li{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--color-border)}
+.mail li:last-child{border:0}
+.mail .note{grid-row:span 2;font-weight:800;background:var(--color-succes-fond);color:var(--color-succes);border-radius:8px;padding:6px 8px;align-self:start;font-size:.9rem}
+.mail li small{color:var(--color-muted-foreground)}
+
+/* Marchés clôturés */
+.rates{list-style:none;padding:0;margin:var(--space-xl) 0 0;overflow:hidden}
+.rates li{display:grid;gap:4px var(--space-lg);padding:var(--space-md) var(--space-lg);border-bottom:1px solid var(--color-border)}
+.rates li:last-child{border:0}
+@media(min-width:760px){.rates li{grid-template-columns:1fr 10rem 9rem;align-items:center}}
+.rates .objet{font-weight:600}.rates .objet small{display:block;font-weight:400;color:var(--color-muted-foreground);margin-top:2px}
+.rates .montant{font-weight:800;font-variant-numeric:tabular-nums}.rates .clos{color:var(--color-muted-foreground);font-size:.92rem}
+.rates a{color:var(--color-foreground);text-decoration-color:rgba(37,99,235,.4);text-underline-offset:3px}
+.rates a:hover{color:var(--color-primary-fonce)}
 
 /* Mémoire */
-.memoire-zone{display:grid;gap:2.5rem;align-items:start}
-@media(min-width:960px){.memoire-zone{grid-template-columns:.8fr 1.2fr}.memoire-zone .explication{position:sticky;top:2rem}}
-.explication ul{margin:1.4rem 0 0;padding:0;list-style:none;display:grid;gap:.9rem}
-.explication li{display:grid;grid-template-columns:28px 1fr;gap:.7rem;align-items:start}
-.explication li svg{margin-top:.15rem}
-mark{background:#ffe9a3;color:var(--encre);padding:0 .2em;border-radius:3px}
-.feuille{background:var(--papier);border-radius:4px;box-shadow:0 30px 60px -35px rgba(15,42,71,.5);padding:clamp(1.4rem,4vw,2.8rem);position:relative}
-.feuille .entete{border-bottom:2px solid var(--encre);padding-bottom:1rem;margin-bottom:.4rem}
-.feuille .entete p{color:var(--gris);font-size:.95rem}.feuille .entete h3{font-size:1.6rem;margin-top:.3rem}
-.feuille h3{font-size:1.5rem;margin:1.6rem 0 .5rem}.feuille h4{font:700 1.2rem/1.2 var(--titre);margin:1.2rem 0 .4rem}
-.feuille p,.feuille li{max-width:68ch}.feuille p{margin:.6rem 0}.feuille ul{padding-left:1.2rem}
+.memoire-zone{display:grid;gap:var(--space-2xl);align-items:start}
+@media(min-width:1000px){.memoire-zone{grid-template-columns:.8fr 1.2fr}.memoire-zone .explication{position:sticky;top:96px}}
+.coches{margin:var(--space-lg) 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.coches li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.coche{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--color-succes-fond);color:var(--color-succes)}
+.coche .ic{width:16px;height:16px;stroke-width:3}
+mark{background:#FEF08A;color:var(--color-foreground);padding:0 .2em;border-radius:4px}
+.feuille{background:var(--color-card);border:1px solid var(--color-border);border-radius:16px;box-shadow:var(--shadow-xl);padding:clamp(20px,4vw,40px);position:relative}
+.feuille .titre-doc{border-bottom:1px solid var(--color-border);padding-bottom:var(--space-md);margin-bottom:4px}
+.feuille .titre-doc p{color:var(--color-muted-foreground);font-size:.875rem;display:flex;gap:8px;align-items:center}
+.feuille .titre-doc p .ic{width:16px;height:16px}
+.feuille .titre-doc h3{font-size:1.375rem;margin-top:6px}
+.feuille h3{font-size:1.25rem;margin:var(--space-lg) 0 8px}.feuille h4{font-size:1.05rem;font-weight:700;margin:var(--space-md) 0 6px}
+.feuille p,.feuille li{max-width:70ch}.feuille p{margin:10px 0}.feuille ul{padding-left:1.2rem}
 .feuille.replie .contenu{max-height:560px;overflow:hidden}
 .feuille .voile{display:none}
-.feuille.replie .voile{display:block;position:absolute;left:0;right:0;bottom:4.5rem;height:160px;pointer-events:none;
-background:linear-gradient(rgba(255,255,255,0),#fff)}
-.feuille .deplier{display:none;margin-top:1rem}.feuille.js .deplier{display:inline-flex}.feuille .deplier[hidden]{display:none}
+.feuille.replie .voile{display:block;position:absolute;left:1px;right:1px;bottom:88px;height:160px;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),#fff)}
+.feuille .deplier{display:none;margin-top:var(--space-md)}.feuille.js .deplier{display:inline-flex}.feuille .deplier[hidden]{display:none}
 
-/* E-mail du matin */
-.matin{display:grid;gap:2.5rem;align-items:center}
-@media(min-width:960px){.matin{grid-template-columns:1fr 1fr}}
-.etapes{list-style:none;counter-reset:e;padding:0;margin:1.8rem 0 0;display:grid;gap:1.3rem}
-.etapes li{counter-increment:e;display:grid;grid-template-columns:3rem 1fr;gap:.9rem;align-items:start}
-.etapes li::before{content:counter(e);font:700 2.4rem/1 var(--titre);color:var(--nuit)}
-.etapes b{display:block;font-size:1.1rem}
-.mail{background:var(--papier);border-radius:12px;box-shadow:0 30px 60px -35px rgba(15,42,71,.55);overflow:hidden;font-size:.97rem}
-.mail .entetes{padding:1rem 1.2rem;border-bottom:1px solid var(--trait);display:grid;gap:.2rem}
-.mail .entetes span{color:var(--gris)}.mail .entetes b{font-size:1.1rem}
-.mail ul{list-style:none;margin:0;padding:.4rem 1.2rem 1rem}
-.mail li{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;padding:.8rem 0;border-bottom:1px solid var(--beton)}
-.mail li:last-child{border:0}
-.mail .pastille{grid-row:span 2;font:700 1rem/1 var(--titre);background:var(--vert-fond);color:var(--vert);border-radius:6px;padding:.4rem .45rem;align-self:start}
-.mail li small{color:var(--gris)}
-
-/* Essai */
-.essai{background:var(--signal);padding:clamp(3rem,8vw,6rem) 0}
-.essai .conteneur{display:grid;gap:2rem;align-items:start}
-@media(min-width:960px){.essai .conteneur{grid-template-columns:1fr 1fr}}
-.essai h2{font-size:clamp(2.2rem,1.3rem + 3.4vw,3.8rem);max-width:14ch}
-.promesses{list-style:none;padding:0;margin:1.5rem 0 0;display:grid;gap:.6rem;font-size:1.15rem;font-weight:600}
-.promesses li{display:flex;gap:.6rem;align-items:center}
-.formulaire{background:var(--papier);border-radius:14px;padding:clamp(1.3rem,4vw,2rem);display:grid;gap:1rem;box-shadow:0 30px 60px -35px rgba(80,60,0,.6)}
-.formulaire label{font-weight:600;display:grid;gap:.35rem}
-.formulaire label span{font-weight:400;color:var(--gris);font-size:.95rem}
-.formulaire input,.formulaire textarea{font:inherit;padding:.8rem .9rem;border:2px solid var(--trait);border-radius:10px;width:100%;background:#fff;color:var(--encre);
-transition:border-color var(--dur-base) var(--ease-standard)}
-.formulaire input:focus,.formulaire textarea:focus{outline:none;border-color:var(--nuit2)}
-.formulaire .bouton{width:100%}.formulaire .mention{font-size:.9rem;color:var(--gris)}
+/* Appel à l'action final */
+.essai{padding:var(--space-3xl) 0}
+.essai .bandeau{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:clamp(28px,5vw,56px);color:#fff;
+background:linear-gradient(135deg,#1E40AF,var(--color-primary) 55%,#3B82F6);display:grid;gap:var(--space-xl);align-items:center}
+.essai .bandeau::after{content:"";position:absolute;z-index:-1;width:420px;height:420px;right:-120px;bottom:-200px;border-radius:50%;background:radial-gradient(circle,rgba(253,186,116,.55),transparent 70%);filter:blur(30px)}
+@media(min-width:1000px){.essai .bandeau{grid-template-columns:1fr 1fr}}
+.essai h2{font-size:clamp(1.875rem,1.2rem + 2.2vw,2.75rem);color:#fff}
+.essai .intro{color:#DBEAFE;font-size:1.0625rem;margin-top:12px}
+.promesses{list-style:none;padding:0;margin:var(--space-lg) 0 0;display:grid;gap:12px;font-weight:600}
+.promesses li{display:flex;gap:12px;align-items:center}
+.promesses .coche{background:rgba(255,255,255,.18);color:#fff}
+.formulaire{color:var(--color-foreground);background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.7);border-radius:16px;
+padding:clamp(20px,4vw,32px);display:grid;gap:var(--space-md);box-shadow:var(--shadow-xl)}
+.formulaire .bouton{width:100%;min-height:52px}.formulaire .mention{font-size:.85rem;color:var(--color-muted-foreground)}
 .piege{position:absolute;left:-5000px}
 /* Étiquette posée sur le cadre, inspirée de Uiverse.io par kamehame-ha (licence MIT). */
 .cadre{display:grid}
-.formulaire .cadre>label{display:block;justify-self:start;position:relative;top:.7rem;margin-left:.7rem;padding:0 .4rem;background:var(--papier);font-weight:700;font-size:.95rem;color:var(--nuit);z-index:1}
-.formulaire .cadre>label span{font-weight:400;font-size:inherit}
-.cadre input,.cadre textarea{padding-top:1.05rem}
-.cadre:focus-within>label{color:var(--nuit2)}
+.cadre>label{justify-self:start;position:relative;top:10px;margin-left:12px;padding:0 6px;background:#fff;font-weight:600;font-size:.875rem;color:var(--color-foreground);z-index:1;border-radius:4px}
+.cadre>label span{font-weight:400;color:var(--color-muted-foreground)}
+.cadre input,.cadre textarea{font:inherit;font-size:16px;padding:14px 16px 12px;border:1px solid #CBD5E1;border-radius:8px;width:100%;background:#fff;color:var(--color-foreground);
+transition:border-color var(--duree) var(--courbe),box-shadow var(--duree) var(--courbe)}
+.cadre input:focus,.cadre textarea:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+.cadre:focus-within>label{color:var(--color-primary-fonce)}
+.cadre textarea{resize:vertical}
 
-footer.pied-page{background:#0b1f35;color:#b9c6d6;padding:2.5rem 0 7rem;font-size:.93rem;line-height:1.6}
-footer.pied-page .conteneur{display:grid;gap:.8rem}footer.pied-page a{color:#fff}
-@media(min-width:760px){footer.pied-page{padding-bottom:2.5rem}}
-
-/* Barre d'action mobile */
-.barre-mobile{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));
-background:rgba(15,42,71,.97);display:flex;gap:.8rem;align-items:center;justify-content:space-between;color:#fff;
-transition:transform var(--dur-base) var(--ease-standard)}
-.barre-mobile p{font-size:.95rem;line-height:1.25}.barre-mobile .bouton{min-height:48px;padding:0 1.1rem;flex:none}
-.barre-mobile.cachee{transform:translateY(110%)}
-@media(min-width:760px){.barre-mobile{display:none}}
-
-/* Arrivée du premier écran (recette 01, adaptée) */
-.m{display:inline-block;overflow:clip;vertical-align:top;padding-block:.06em .12em;margin-block:-.06em -.12em}
-.m-in{display:inline-block}
-@media (prefers-reduced-motion:no-preference){
-  .decoupe .m-in{animation:monter var(--dur-reveal) var(--ease-enter) both;animation-delay:calc(var(--i)*var(--stagger) + 80ms)}
-  .js .apres{animation:apparaitre 600ms var(--ease-enter) both;animation-delay:calc(var(--n,8)*var(--stagger) + 260ms)}
-  .js .vedette{animation:poser var(--dur-hero) var(--ease-cine) both;animation-delay:calc(var(--n,8)*var(--stagger) + 180ms)}
-}
-@keyframes monter{from{transform:translateY(110%) rotate(3deg)}}
-@keyframes apparaitre{from{opacity:0;transform:translateY(.75rem)}}
-@keyframes poser{from{opacity:0;transform:translateY(2.5rem) rotate(-4deg)}to{opacity:1;transform:rotate(-1.4deg)}}
+footer.pied-page{border-top:1px solid var(--color-border);padding:var(--space-xl) 0 var(--space-2xl);font-size:.875rem;color:var(--color-muted-foreground)}
+footer.pied-page .conteneur{display:grid;gap:12px;max-width:900px;margin-left:max(1.25rem,calc((100% - 1160px)/2))}
+@media(max-width:640px){.entete .date{display:none}.actions .bouton{flex:1 1 100%}.hero{padding-top:var(--space-2xl)}}
 `;
 
-const LOGO = `<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="3" width="26" height="17" rx="2" fill="#ffc41f"/>
-<rect x="2" y="3" width="26" height="5" rx="1.5" fill="#fff"/><rect x="7" y="20" width="3" height="8" fill="#c7ced6"/><rect x="20" y="20" width="3" height="8" fill="#c7ced6"/></svg>`;
-const COCHE = `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0f2a47"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#ffc41f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const icone = (corps: string, classe = "") => `<svg class="ic${classe ? " " + classe : ""}" viewBox="0 0 24 24" aria-hidden="true">${corps}</svg>`;
+// Icônes Lucide (licence ISC)
+const IC = {
+  coche: icone('<path d="M20 6 9 17l-5-5"/>'),
+  fleche: icone('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>', "fleche"),
+  acheteur: icone('<path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3z"/>'),
+  euro: icone('<path d="M4 10h12"/><path d="M4 14h9"/><path d="M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"/>'),
+  horloge: icone('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+  lieu: icone('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'),
+  externe: icone('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'),
+  alerte: icone('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+  loupe: icone('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+  cible: icone('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'),
+  mail: icone('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'),
+  document: icone('<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>'),
+};
+const COCHE = `<span class="coche">${IC.coche}</span>`;
+const LOGO = `<span class="logo">${IC.loupe}</span>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2563EB"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="14.5" cy="14.5" r="6.5"/><path d="m24 24-4.6-4.6"/></g></svg>`;
 
 function gabarit(env: Env, titre: string, css: string, corps: string, script = "", description = ""): string {
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0f2a47"><title>${esc(titre)}</title>
+<meta name="theme-color" content="#F8FAFC"><title>${esc(titre)}</title>
 ${description ? `<meta name="description" content="${esc(description)}"><meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website">` : ""}
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO.replace('aria-hidden="true"', 'xmlns="http://www.w3.org/2000/svg"'))}">
-<link rel="preload" href="/polices/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/polices/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(FAVICON)}">
+<link rel="preload" href="/polices/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/polices/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>${BASE}${css}</style></head><body><a class="evitement" href="#contenu">Aller au contenu</a>${corps}${script ? `<script>${script}</script>` : ""}</body></html>`;
 }
 
-const barreHaut = (env: Env, droite = "") => `<header class="barre"><div class="conteneur">
-<div class="marque">${LOGO}<span>${esc(nomService(env))}</span></div>${droite}</div></header>`;
+const barreHaut = (env: Env, droite = "") => `<header class="entete"><div class="conteneur">
+<span class="marque">${LOGO}<span>${esc(nomService(env))}</span></span><div class="droite">${droite}</div></div></header>`;
 
 // ---------- Page « marchés ratés » ----------
 
-function panneau(m: MarcheRetenu, aujourdhui: string, enTete = false): string {
+function carteMarche(m: MarcheRetenu, aujourdhui: string, enTete = false): string {
   const limite = m.date_limite ? m.date_limite.slice(0, 10) : null;
   const ouvert = !!limite && limite >= aujourdhui;
   const reste = limite ? joursEntre(aujourdhui, limite) : 0;
   const etat = !limite ? `<span class="etat clos">Date limite non précisée</span>`
     : ouvert ? `<span class="etat ouvert">Avant le ${esc(dateLongue(limite))}${reste <= 1 ? " (dernier jour)" : ` · ${reste} jours restants`}</span>`
     : `<span class="etat clos">Clôturé le ${esc(dateLongue(limite))}</span>`;
-  return `<article class="panneau"><div class="tete"><span>MARCHÉ PUBLIC</span><span class="note">${m.score}/100 pour vous</span></div>
-<div class="corps">${enTete ? `<p class="titre-panneau">${esc(m.objet)}</p>` : `<h3>${esc(m.objet)}</h3>`}
-<dl><dt>Acheteur</dt><dd>${esc(m.acheteur ?? "Non précisé")}</dd>
-<dt>Montant estimé</dt><dd>${m.montant ? euros(m.montant) : "Non publié"}</dd>
-<dt>Réponse</dt><dd>${etat}</dd>
-<dt>Lieu</dt><dd>Département${listeDeps(m.departements).includes(",") ? "s" : ""} ${esc(listeDeps(m.departements))}</dd></dl>
-<p class="pourquoi">${esc(m.raison)}</p>${m.vigilance ? `<p class="attention">À vérifier : ${esc(m.vigilance)}</p>` : ""}</div>
+  const deps = listeDeps(m.departements);
+  return `<article class="marche verre"><div class="haut"><span class="etiquette">Marché public</span><span class="score" title="Correspondance avec votre activité">${m.score}<small>/100</small></span></div>
+<div class="corps">${enTete ? `<p class="titre-marche">${esc(m.objet)}</p>` : `<h3>${esc(m.objet)}</h3>`}
+<dl class="infos"><div>${IC.acheteur}<dt>Acheteur</dt><dd>${esc(m.acheteur ?? "Non précisé")}</dd></div>
+<div>${IC.euro}<dt>Montant estimé</dt><dd>${m.montant ? `<b>${euros(m.montant)}</b>` : "Montant non publié"}</dd></div>
+<div>${IC.horloge}<dt>Réponse</dt><dd>${etat}</dd></div>
+<div>${IC.lieu}<dt>Lieu</dt><dd>Département${deps.includes(",") ? "s" : ""} ${esc(deps)}</dd></div></dl>
+<p class="pourquoi">${esc(m.raison)}</p>${m.vigilance ? `<p class="attention">${IC.alerte}<span>À vérifier : ${esc(m.vigilance)}</span></p>` : ""}</div>
 <div class="pied"><small>Publié le ${esc(dateLongue(m.date_parution))}</small>
-<a class="lien-avis" href="${esc(m.url)}" target="_blank" rel="noopener">Lire l'avis officiel<span class="visuellement-cache"> : ${esc(m.objet)}</span></a></div></article>`;
+<a class="lien-avis" href="${esc(m.url)}" target="_blank" rel="noopener">Avis officiel ${IC.externe}<span class="visuellement-cache"> : ${esc(m.objet)}</span></a></div></article>`;
 }
 
 const SCRIPT_RAPPORT = `
-document.documentElement.classList.add('js');document.body.classList.add('js');
-// Titre : les mots montent derrière un masque (recette 01). Le texte complet reste lu d'un bloc.
-var h=document.querySelector('[data-cinetique]');
-if(h){var i=0;h.querySelectorAll('[data-mots]').forEach(function(s){var t=s.textContent.trim().replace(/\\s+/g,' ');
-s.setAttribute('aria-hidden','true');s.innerHTML=t.split(' ').map(function(m){return '<span class="m"><span class="m-in" style="--i:'+(i++)+'">'+m+'</span></span>'}).join(' ');});
-var lu=document.createElement('span');lu.className='visuellement-cache';lu.textContent=h.getAttribute('aria-label')||'';h.prepend(lu);h.removeAttribute('aria-label');
-document.querySelector('.hero').style.setProperty('--n',Math.min(i,10));h.classList.add('decoupe');}
+document.body.classList.add('js');
 // Mémoire : replié s'il est long, avec un bouton pour tout lire.
 var f=document.querySelector('.feuille');
 if(f){f.classList.add('js');var c=f.querySelector('.contenu'),b=f.querySelector('.deplier');
 if(c.scrollHeight>760){f.classList.add('replie');b.setAttribute('aria-expanded','false');}else{b.hidden=true;}
 b.addEventListener('click',function(){var r=f.classList.toggle('replie');b.setAttribute('aria-expanded',String(!r));b.textContent=r?'Lire tout le mémoire':'Replier le mémoire';});}
-// Barre d'action mobile : masquée quand le formulaire est à l'écran.
-var bm=document.querySelector('.barre-mobile'),ess=document.getElementById('essai');
-if(bm&&ess&&'IntersectionObserver' in window){new IntersectionObserver(function(e){bm.classList.toggle('cachee',e[0].isIntersecting);}).observe(ess);}
-// Envoi : le bouton affiche un spinner et ne peut pas être cliqué deux fois.
+// Envoi : spinner dans le bouton, pas de double envoi.
 var fo=document.querySelector('.formulaire');
 if(fo){fo.addEventListener('submit',function(ev){var bt=fo.querySelector('button[type=submit]');
 if(bt.getAttribute('aria-busy')==='true'){ev.preventDefault();return;}
@@ -306,80 +324,81 @@ export function pageRapport(env: Env, p: Prospect, r: Rapport, action: string, m
     : r.montant_total > 0 ? `de marchés publics pour vous en ${jours} jours`
     : `${pluriel(n, "public", "publics")} pour vous en ${jours} jours`;
 
-  const hero = `<section class="hero"><div class="conteneur"><div>
-<p class="pour apres">Pour <b>${esc(p.entreprise)}</b>${p.ville ? `, ${esc(p.ville)}` : ""}</p>
-<h1 data-cinetique aria-label="${esc(chiffre + " " + suite)}"><span class="chiffre" data-mots>${esc(chiffre)}</span><span data-mots>${esc(suite)}</span></h1>
-<p class="contexte apres">${n ? `${n} ${pluriel(n, "marché retenu", "marchés retenus")} parmi les ${r.annonces_lues} avis publiés au BOAMP dans vos départements (${esc(zone)}).` : `Nous avons lu les ${r.annonces_lues} avis publiés au BOAMP dans vos départements (${esc(zone)}) : aucun ne correspondait à votre métier.`}</p>
-${ouverts.length ? `<p class="ouverts apres">${ouverts.length === 1 ? "Un de ces marchés est encore ouvert : vous pouvez y répondre." : `${ouverts.length} de ces marchés sont encore ouverts : vous pouvez y répondre.`}</p>` : ""}
-<div class="actions apres"><a class="bouton jaune relief" href="#essai">Recevoir mes marchés chaque matin <span class="fleche" aria-hidden="true">→</span></a>
-${n ? `<a class="bouton contour" href="#marches">Voir les ${n} marchés</a>` : ""}</div>
-<p class="precision apres">Avis du ${esc(dateLongue(r.du))} au ${esc(dateLongue(r.au))}.${r.sans_montant && r.montant_total > 0 ? ` Le total ne compte que les montants publiés : ${r.sans_montant} ${pluriel(r.sans_montant, "marché n'en indique", "marchés n'en indiquent")} pas.` : ""}</p></div>
-${vedette ? `<div class="vedette" aria-label="Le marché le plus proche de votre activité">${panneau(vedette, aujourdhui, true)}<div class="poteaux" aria-hidden="true"><span></span><span></span></div></div>` : ""}
+  const hero = `<section class="hero fond"><div class="conteneur"><div class="apparait">
+<span class="pastille-haut">Pour ${esc(p.entreprise)}${p.ville ? `, ${esc(p.ville)}` : ""}</span>
+<h1><span class="chiffre">${esc(chiffre)}</span> ${esc(suite)}</h1>
+<p class="contexte">${n ? `${n} ${pluriel(n, "marché retenu", "marchés retenus")} parmi les ${r.annonces_lues} avis publiés au BOAMP dans vos départements (${esc(zone)}).` : `Nous avons lu les ${r.annonces_lues} avis publiés au BOAMP dans vos départements (${esc(zone)}) : aucun ne correspondait à votre métier.`}</p>
+${ouverts.length ? `<p class="ouverts">${ouverts.length === 1 ? "Un de ces marchés est encore ouvert : vous pouvez y répondre." : `${ouverts.length} de ces marchés sont encore ouverts : vous pouvez y répondre.`}</p>` : ""}
+<div class="actions"><a class="bouton action" href="#essai">Recevoir mes marchés chaque matin ${IC.fleche}</a>
+${n ? `<a class="bouton secondaire" href="#marches">Voir les ${n} marchés</a>` : ""}</div>
+<p class="precision">Avis du ${esc(dateLongue(r.du))} au ${esc(dateLongue(r.au))}.${r.sans_montant && r.montant_total > 0 ? ` Le total ne compte que les montants publiés : ${r.sans_montant} ${pluriel(r.sans_montant, "marché n'en indique", "marchés n'en indiquent")} pas.` : ""}</p></div>
+${vedette ? `<div class="vedette apparait" aria-label="Le marché le plus proche de votre activité">${carteMarche(vedette, aujourdhui, true)}</div>` : ""}
 </div></section>`;
 
-  const sectionOuverts = ouverts.length ? `<section class="bloc" id="marches"><div class="conteneur">
-<h2>${ouverts.length === 1 ? "Encore ouvert : vous pouvez répondre" : `${ouverts.length} marchés encore ouverts`}</h2>
-<p class="intro">Classés par date limite. Le score indique à quel point le marché correspond à votre métier, à votre zone et à votre taille.</p>
-<div class="grille-panneaux">${ouverts.slice(0, 6).map(m => panneau(m, aujourdhui)).join("")}</div>
-${ouverts.length > 6 ? `<details class="suite"><summary class="bouton bleu">Voir les ${ouverts.length - 6} autres marchés ouverts</summary>
-<div class="grille-panneaux">${ouverts.slice(6).map(m => panneau(m, aujourdhui)).join("")}</div></details>` : ""}</div></section>` : "";
+  const sectionOuverts = ouverts.length ? `<section class="bloc teinte" id="marches"><div class="conteneur">
+<div class="titre-section"><p class="surtitre">À saisir maintenant</p><h2>${ouverts.length === 1 ? "Encore ouvert : vous pouvez répondre" : `${ouverts.length} marchés encore ouverts`}</h2>
+<p class="intro">Classés par date limite. Le score indique à quel point le marché correspond à votre métier, à votre zone et à votre taille.</p></div>
+<div class="grille trois">${ouverts.slice(0, 6).map(m => carteMarche(m, aujourdhui)).join("")}</div>
+${ouverts.length > 6 ? `<details class="suite"><summary class="bouton secondaire">Voir les ${ouverts.length - 6} autres marchés ouverts</summary>
+<div class="grille trois">${ouverts.slice(6).map(m => carteMarche(m, aujourdhui)).join("")}</div></details>` : ""}</div></section>` : "";
 
-  const sectionClos = clos.length ? `<section class="bloc blanc"${ouverts.length ? "" : ` id="marches"`}><div class="conteneur">
-<h2>${clos.length === 1 ? "Le marché déjà clôturé" : `Les ${clos.length} marchés déjà clôturés`}</h2>
-<p class="intro">Ceux-là sont passés : ils montrent ce que vous recevriez chaque semaine.</p>
-<ul class="rates">${clos.map(m => `<li><span class="objet"><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.objet)}</a>
+  const apercuMail = (ouverts.length ? ouverts : r.marches).slice(0, 3);
+  const sectionFonctionnement = `<section class="bloc fond"><div class="conteneur">
+<div class="titre-section"><p class="surtitre">Comment ça marche</p><h2>Chaque matin, vos marchés dans votre boîte mail</h2></div>
+<div class="grille trois">
+<div class="atout verre"><span class="icone">${IC.loupe}</span><h3>Tous les nouveaux avis, chaque nuit</h3><p>Le BOAMP et les marchés européens publiés en France, lus en entier.</p></div>
+<div class="atout verre"><span class="icone">${IC.cible}</span><h3>Triés pour votre entreprise</h3><p>Votre métier, vos départements, la taille de chantier que vous pouvez prendre.</p></div>
+<div class="atout verre"><span class="icone">${IC.mail}</span><h3>Un e-mail à 7 h</h3><p>Deux minutes de lecture. Pour les marchés qui vous intéressent, le mémoire est préparé.</p></div></div>
+${apercuMail.length ? `<div class="matin"><div><h3>À quoi ressemble l'e-mail</h3><p>Voici celui que vous auriez reçu, avec vos marchés.</p></div>
+<div class="mail verre" aria-label="Exemple d'e-mail du matin"><div class="entetes"><span>De : ${esc(nomService(env))}</span>
+<b>${apercuMail.length} ${pluriel(apercuMail.length, "marché", "marchés")} pour ${esc(p.entreprise)} ce matin</b></div>
+<ul>${apercuMail.map(m => `<li><span class="note">${m.score}</span><b>${esc(m.objet.length > 90 ? m.objet.slice(0, 88) + "…" : m.objet)}</b>
+<small>${esc(m.acheteur ?? "")}${m.montant ? ` · ${euros(m.montant)}` : ""}${m.date_limite ? ` · avant le ${esc(dateCourte(m.date_limite))}` : ""}</small></li>`).join("")}</ul></div></div>` : ""}
+</div></section>`;
+
+  const sectionClos = clos.length ? `<section class="bloc"${ouverts.length ? "" : ` id="marches"`}><div class="conteneur">
+<div class="titre-section"><p class="surtitre">Déjà passés</p><h2>${clos.length === 1 ? "Le marché déjà clôturé" : `Les ${clos.length} marchés déjà clôturés`}</h2>
+<p class="intro">Ceux-là sont passés : ils montrent ce que vous recevriez chaque semaine.</p></div>
+<ul class="rates verre">${clos.map(m => `<li><span class="objet"><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.objet)}</a>
 <small>${esc(m.acheteur ?? "Acheteur non précisé")} · dép. ${esc(listeDeps(m.departements))} · ${m.score}/100</small></span>
 <span class="montant">${m.montant ? euros(m.montant) : "Montant non publié"}</span>
 <span class="clos">${m.date_limite ? `Clôturé le ${esc(dateCourte(m.date_limite))}` : "Date non précisée"}</span></li>`).join("")}</ul></div></section>` : "";
 
-  const sectionMemoire = r.exemple ? `<section class="bloc"><div class="conteneur memoire-zone">
-<div class="explication"><h2>Votre mémoire technique, déjà commencé</h2>
+  const sectionMemoire = r.exemple ? `<section class="bloc teinte"><div class="conteneur memoire-zone">
+<div class="explication"><p class="surtitre">Mémoire technique</p><h2>Votre mémoire, déjà commencé</h2>
 <p class="intro">Pour « ${esc(r.exemple.objet)} », voici le premier jet rédigé à partir de l'avis de l'acheteur.</p>
-<ul><li>${COCHE}<span>Il reprend les besoins de l'acheteur avec ses propres mots.</span></li>
+<ul class="coches"><li>${COCHE}<span>Il reprend les besoins de l'acheteur avec ses propres mots.</span></li>
 <li>${COCHE}<span>Les passages <mark>[surlignés]</mark> sont à compléter avec vos informations : effectif, références, matériel.</span></li>
 <li>${COCHE}<span>Vous relisez, vous ajustez, vous déposez : quelques heures au lieu de plusieurs jours.</span></li></ul></div>
-<article class="feuille"><div class="entete"><p>Mémoire technique · candidat : ${esc(p.entreprise)}</p><h3>${esc(r.exemple.objet)}</h3></div>
+<article class="feuille"><div class="titre-doc"><p>${IC.document} Mémoire technique · candidat : ${esc(p.entreprise)}</p><h3>${esc(r.exemple.objet)}</h3></div>
 <div class="contenu">${markdown(r.exemple.texte)}</div><div class="voile" aria-hidden="true"></div>
-<button type="button" class="bouton bleu deplier">Lire tout le mémoire</button></article></div></section>` : "";
-
-  const apercuMail = (ouverts.length ? ouverts : r.marches).slice(0, 3);
-  const sectionMatin = `<section class="bloc blanc"><div class="conteneur matin">
-<div><h2>Chaque matin, vos marchés dans votre boîte mail</h2>
-<ol class="etapes"><li><span><b>Chaque nuit, tous les nouveaux avis</b>Le BOAMP et les marchés européens publiés en France, lus en entier.</span></li>
-<li><span><b>Triés pour votre entreprise</b>Votre métier, vos départements, la taille de chantier que vous pouvez prendre.</span></li>
-<li><span><b>Un e-mail à 7 h, deux minutes de lecture</b>Vous choisissez ; pour ceux qui vous intéressent, le mémoire est préparé.</span></li></ol></div>
-${apercuMail.length ? `<div class="mail" aria-label="Exemple d'e-mail du matin"><div class="entetes"><span>De : ${esc(nomService(env))}</span>
-<b>${apercuMail.length} ${pluriel(apercuMail.length, "marché", "marchés")} pour ${esc(p.entreprise)} ce matin</b></div>
-<ul>${apercuMail.map(m => `<li><span class="pastille">${m.score}</span><b>${esc(m.objet.length > 90 ? m.objet.slice(0, 88) + "…" : m.objet)}</b>
-<small>${esc(m.acheteur ?? "")}${m.montant ? ` · ${euros(m.montant)}` : ""}${m.date_limite ? ` · avant le ${esc(dateCourte(m.date_limite))}` : ""}</small></li>`).join("")}</ul></div>` : ""}
-</div></section>`;
+<button type="button" class="bouton principal deplier">Lire tout le mémoire</button></article></div></section>` : "";
 
   const contact = env.CONTACT_EMAIL ? `<a href="mailto:${esc(env.CONTACT_EMAIL)}">${esc(env.CONTACT_EMAIL)}</a>` : "";
-  const sectionEssai = `<section class="essai" id="essai"><div class="conteneur">
-<div><h2>Essayez 30 jours, gratuitement</h2>
+  const sectionEssai = `<section class="essai" id="essai"><div class="conteneur"><div class="bandeau">
+<div><h2>Essayez 30 jours, gratuitement</h2><p class="intro">Vos marchés publics chaque matin, triés pour votre entreprise.</p>
 <ul class="promesses"><li>${COCHE}Sans engagement</li><li>${COCHE}Sans carte bancaire</li><li>${COCHE}Un premier mémoire offert</li></ul></div>
 <form class="formulaire" method="post" action="${esc(action)}">
 <div class="cadre"><label for="essai-email">Votre adresse e-mail</label><input id="essai-email" type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email"></div>
 <div class="cadre"><label for="essai-message">Une précision ? <span>(facultatif)</span></label><textarea id="essai-message" name="message" maxlength="1000" rows="3" placeholder="Métiers, départements, taille de chantier…"></textarea></div>
 <label class="piege" aria-hidden="true">Ne pas remplir<input type="text" name="site" tabindex="-1" autocomplete="off"></label>
-<button class="bouton bleu relief" type="submit">Démarrer mon essai gratuit <span class="fleche" aria-hidden="true">→</span></button>
-<p class="mention">Votre adresse sert uniquement à vous envoyer les marchés. Désinscription en un clic.</p></form></div></section>`;
+<button class="bouton action" type="submit">Démarrer mon essai gratuit ${IC.fleche}</button>
+<p class="mention">Votre adresse sert uniquement à vous envoyer les marchés. Désinscription en un clic.</p></form></div></div></section>`;
 
   const pied = `<footer class="pied-page"><div class="conteneur">
 <p>Source : avis publiés au Bulletin officiel des annonces des marchés publics (BOAMP), données ouvertes de la DILA.
 Le tri, les scores et les textes sont produits automatiquement : vérifiez toujours l'avis officiel et le dossier de consultation avant de répondre.</p>
-<p>${contact ? `Contact : ${contact}. ` : ""}Vous ne souhaitez plus être contacté ? Répondez « stop » au message reçu.</p></div></footer>
-<div class="barre-mobile"><p>${n ? `${n} ${pluriel(n, "marché", "marchés")} pour vous` : "Vos marchés chaque matin"}</p><a class="bouton jaune" href="#essai">Essai gratuit</a></div>`;
+<p>${contact ? `Contact : ${contact}. ` : ""}Vous ne souhaitez plus être contacté ? Répondez « stop » au message reçu.</p></div></footer>`;
 
   return gabarit(env, n ? `${n} ${pluriel(n, "marché public", "marchés publics")} pour ${p.entreprise}` : `Marchés publics pour ${p.entreprise}`, CSS_RAPPORT,
-    barreHaut(env, `<span class="date">Rapport du ${esc(dateLongue(r.au))}</span>`) +
-    `<main id="contenu">${hero}${sectionOuverts}${sectionClos}${sectionMemoire}${sectionMatin}${sectionEssai}</main>${pied}`, SCRIPT_RAPPORT,
+    barreHaut(env, `<span class="date">Rapport du ${esc(dateLongue(r.au))}</span><a class="bouton action" href="#essai">Essai gratuit</a>`) +
+    `<main id="contenu">${hero}${sectionOuverts}${sectionFonctionnement}${sectionClos}${sectionMemoire}${sectionEssai}</main>${pied}`, SCRIPT_RAPPORT,
     n ? `${chiffre} ${suite}, dans vos départements (${zone}). Liste, dates limites et exemple de mémoire technique.` : "");
 }
 
 export function pageSimple(env: Env, titre: string, texte: string): string {
   return gabarit(env, titre, CSS_RAPPORT, barreHaut(env) +
-    `<main id="contenu"><section class="hero"><div class="conteneur"><div><h1 style="font-size:clamp(2.4rem,1.4rem + 4vw,4.2rem)">${esc(titre)}</h1>
+    `<main id="contenu"><section class="hero fond"><div class="conteneur"><div><h1>${esc(titre)}</h1>
 <p class="contexte">${esc(texte)}</p></div></div></section></main>`);
 }
 
@@ -409,43 +428,44 @@ export interface DonneesAdmin {
 
 const CSS_ADMIN = `
 body{font-size:15px}
-.barre{background:var(--nuit);color:#fff}.barre .conteneur{display:flex;align-items:center;justify-content:space-between;min-height:56px}
-.marque{display:flex;align-items:center;gap:.6rem;font:700 1.2rem/1 var(--titre)}
-main{padding:1.6rem 0 4rem}
-.alerte{background:#fff3cd;color:#6b4a00;border-radius:10px;padding:.8rem 1rem;font-weight:600;margin-bottom:1.2rem}
-.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--trait);border-radius:12px;overflow:hidden}
-.chiffres div{background:#fff;padding:1rem 1.1rem}.chiffres b{display:block;font:700 2rem/1.1 var(--titre)}.chiffres span{color:var(--gris);font-size:.9rem}
-.colonnes{display:grid;gap:1.4rem;margin-top:1.4rem;align-items:start}
+main{padding:var(--space-lg) 0 var(--space-3xl)}
+.alerte{display:flex;gap:10px;align-items:center;background:var(--color-alerte-fond);color:var(--color-alerte);border-radius:10px;padding:12px 16px;font-weight:600;margin-bottom:var(--space-md)}
+.chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.chiffres div{background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--rayon);padding:14px 16px;box-shadow:var(--shadow-sm)}
+.chiffres b{display:block;font-size:1.75rem;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.chiffres span{color:var(--color-muted-foreground);font-size:.875rem}
+.colonnes{display:grid;gap:var(--space-lg);margin-top:var(--space-lg);align-items:start}
 @media(min-width:1100px){.colonnes{grid-template-columns:380px 1fr}}
-.boite{background:#fff;border-radius:12px;padding:1.2rem 1.3rem}
-.boite h2{font-size:1.6rem;margin-bottom:.8rem}
-.champ{display:grid;gap:.3rem;margin-bottom:.8rem;font-weight:600}.champ small{font-weight:400;color:var(--gris)}
-.champ input,.champ select{font:inherit;font-weight:400;padding:.6rem .7rem;border:2px solid var(--trait);border-radius:8px;width:100%;background:#fff}
-.champ input:focus,.champ select:focus{outline:none;border-color:var(--nuit2)}
-.deux{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
-.bouton.petit{min-height:40px;padding:0 .9rem;font-size:.92rem;border-radius:8px}
-.bouton.gris{background:var(--beton);color:var(--encre)}.bouton.gris:hover{background:var(--trait)}
-.prospect{display:grid;gap:.8rem;padding:1.1rem 0;border-top:1px solid var(--trait)}
+.boite{background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--rayon);padding:20px 22px;box-shadow:var(--shadow-sm)}
+.boite h2{font-size:1.25rem;margin-bottom:var(--space-md)}
+.champ{display:grid;gap:6px;margin-bottom:14px;font-weight:600;font-size:.9rem}.champ small{font-weight:400;color:var(--color-muted-foreground)}
+.champ input,.champ select{font:inherit;font-size:16px;font-weight:400;min-height:44px;padding:10px 12px;border:1px solid #CBD5E1;border-radius:8px;width:100%;background:#fff;color:var(--color-foreground);
+transition:border-color var(--duree) var(--courbe),box-shadow var(--duree) var(--courbe)}
+.champ input:focus,.champ select:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.bouton.petit{min-height:40px;padding:8px 14px;font-size:.875rem}
+.bouton.neutre{background:var(--color-muted);color:var(--color-foreground)}.bouton.neutre:hover{background:#DCE4F0}
+.bouton.danger{background:transparent;color:var(--color-destructive);border-color:#FECACA}.bouton.danger:hover{background:#FEF2F2}
+.prospect{display:grid;gap:12px;padding:18px 0;border-top:1px solid var(--color-border)}
 .prospect:first-of-type{border-top:0;padding-top:0}
-.ligne1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;align-items:baseline}
-.ligne1 h3{font-size:1.45rem}.ligne1 .meta{color:var(--gris);font-size:.9rem}
-.puce{display:inline-block;font-weight:600;font-size:.85rem;border-radius:999px;padding:.15rem .6rem}
-.puce.pret{background:var(--vert-fond);color:var(--vert)}.puce.erreur{background:#fde8e8;color:#a3261b}.puce.attente{background:var(--orange-fond);color:var(--orange)}
-.stats{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;font-size:.95rem}.stats b{font-size:1.05rem}
-.message{display:grid;gap:.5rem}
-.message textarea{font:inherit;font-size:.9rem;line-height:1.45;width:100%;height:118px;padding:.6rem .7rem;border:1px solid var(--trait);border-radius:8px;background:var(--beton);resize:vertical}
-.actions-p{display:flex;flex-wrap:wrap;gap:.5rem}
+.ligne1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.ligne1 h3{font-size:1.125rem;font-weight:700;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ligne1 .meta{color:var(--color-muted-foreground);font-size:.875rem}
+.puce{display:inline-block;font-weight:600;font-size:.75rem;border-radius:999px;padding:3px 10px;letter-spacing:.01em}
+.puce.pret{background:var(--color-succes-fond);color:var(--color-succes)}.puce.erreur{background:#FEE2E2;color:#B91C1C}.puce.attente{background:var(--color-alerte-fond);color:var(--color-alerte)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:.9rem;color:var(--color-muted-foreground)}.stats b{color:var(--color-foreground)}
+.message textarea{font:inherit;font-size:.875rem;line-height:1.5;width:100%;height:118px;padding:10px 12px;border:1px solid var(--color-border);border-radius:8px;background:var(--color-background);color:var(--color-foreground);resize:vertical}
+.actions-p{display:flex;flex-wrap:wrap;gap:8px}
 .actions-p form{margin:0}
-.erreur-txt{color:#a3261b;font-size:.9rem}
-table{width:100%;border-collapse:collapse;font-size:.93rem}th,td{text-align:left;padding:.55rem .4rem;border-bottom:1px solid var(--beton);vertical-align:top}
-th{color:var(--gris);font-weight:600}.vide{color:var(--gris)}
+.erreur-txt{color:#B91C1C;font-size:.875rem}
+.tableau{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.875rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--color-border);vertical-align:top}
+th{color:var(--color-muted-foreground);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}.vide{color:var(--color-muted-foreground)}
 `;
 
 const SCRIPT_ADMIN = `
 document.querySelectorAll('[data-copier]').forEach(function(b){b.addEventListener('click',function(){
 var t=document.getElementById(b.getAttribute('data-copier'));t.select();
 (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).catch(function(){document.execCommand('copy');})
-.finally(function(){var x=b.textContent;b.textContent='Copié ✓';setTimeout(function(){b.textContent=x;},1500);});});});
+.finally(function(){var x=b.textContent;b.textContent='Copié';setTimeout(function(){b.textContent=x;},1500);});});});
 `;
 
 export function pageAdmin(env: Env, d: DonneesAdmin): string {
@@ -463,16 +483,16 @@ ${p.statut === "erreur" ? `<p class="erreur-txt">${esc(p.erreur ?? "")}</p>` : "
 ${r ? `<div class="stats"><span><b>${r.marches.length}</b> marchés retenus</span><span><b>${r.montant_total ? euros(r.montant_total) : "—"}</b></span>
 <span>${r.candidats} candidats · ${r.annonces_lues} avis lus</span><span><b>${p.vues}</b> vue${p.vues > 1 ? "s" : ""}${p.derniere_vue ? ` (dernière le ${esc(p.derniere_vue.slice(0, 16).replace("T", " à "))})` : ""}</span></div>` : ""}
 ${msg ? `<div class="message"><textarea id="msg-${i}" readonly aria-label="Message pour ${esc(p.entreprise)}">${esc(msg)}</textarea></div>` : ""}
-<div class="actions-p">${msg ? `<button type="button" class="bouton bleu petit" data-copier="msg-${i}">Copier le message</button>` : ""}
-${r ? `<a class="bouton gris petit" href="/admin/apercu/${esc(p.slug)}" target="_blank">Voir la page</a>` : ""}
-<form method="post" action="/admin/prospects/${esc(p.slug)}/regenerer"><button class="bouton gris petit">Regénérer</button></form>
-<form method="post" action="/admin/prospects/${esc(p.slug)}/supprimer" onsubmit="return confirm('Supprimer ${esc(p.entreprise).replace(/'/g, "")} ?')"><button class="bouton gris petit">Supprimer</button></form></div></article>`;
+<div class="actions-p">${msg ? `<button type="button" class="bouton principal petit" data-copier="msg-${i}">Copier le message</button>` : ""}
+${r ? `<a class="bouton neutre petit" href="/admin/apercu/${esc(p.slug)}" target="_blank">Voir la page</a>` : ""}
+<form method="post" action="/admin/prospects/${esc(p.slug)}/regenerer"><button class="bouton neutre petit">Regénérer</button></form>
+<form method="post" action="/admin/prospects/${esc(p.slug)}/supprimer" onsubmit="return confirm('Supprimer ${esc(p.entreprise).replace(/'/g, "")} ?')"><button class="bouton danger petit">Supprimer</button></form></div></article>`;
   }).join("");
   const demandes = d.demandes.map(x => `<tr><td>${esc(x.cree_le.slice(0, 16).replace("T", " "))}</td><td><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></td>
 <td>${esc(x.slug)}</td><td>${esc(x.message)}</td></tr>`).join("");
   const journal = d.journal.map(j => `<tr><td>${esc(j.time.slice(0, 16).replace("T", " "))}</td><td>${esc(j.niveau)}</td><td>${esc(j.message)}</td></tr>`).join("");
   const corps = `${barreHaut(env, `<span>Administration</span>`)}<main id="contenu"><div class="conteneur">
-${d.configManquante.length ? `<p class="alerte">Configuration manquante : ${esc(d.configManquante.join(", "))}</p>` : ""}
+${d.configManquante.length ? `<p class="alerte">${IC.alerte}Configuration manquante : ${esc(d.configManquante.join(", "))}</p>` : ""}
 <div class="chiffres"><div><b>${d.prospects.length}</b><span>prospects</span></div><div><b>${prets}</b><span>pages prêtes</span></div>
 <div><b>${vus}</b><span>pages ouvertes</span></div><div><b>${d.demandes.length}</b><span>demandes d'essai</span></div>
 <div><b>${d.nbAvis.toLocaleString("fr-FR")}</b><span>${d.historiquePret ? "avis en base, à jour" : `avis en base, chargement (${esc(d.curseur?.jour ?? "…")})`}</span></div></div>
@@ -487,11 +507,11 @@ ${d.configManquante.length ? `<p class="alerte">Configuration manquante : ${esc(
 <option value="FOURNITURES">Fournitures</option><option value="">Tous</option></select></label>
 <label class="champ">Montant max. (€)<input name="montant_max" type="number" min="0" step="1000" placeholder="300000"></label></div>
 <label class="champ">Contact <small>E-mail ou LinkedIn, pour vous seul</small><input name="contact" maxlength="200"></label>
-<button class="bouton jaune relief" style="width:100%">Créer la page</button></form>
+<button class="bouton principal" style="width:100%">Créer la page</button></form>
 <section class="boite"><h2>Pages</h2>${cartes || `<p class="vide">Aucun prospect pour l'instant : remplissez le formulaire.</p>`}</section></div>
 <div class="colonnes" style="grid-template-columns:1fr"><section class="boite"><h2>Demandes d'essai</h2>
-<table><tr><th>Date</th><th>E-mail</th><th>Page</th><th>Message</th></tr>${demandes || `<tr><td colspan="4" class="vide">Aucune demande pour l'instant.</td></tr>`}</table></section>
-<section class="boite"><h2>Journal</h2><table>${journal || `<tr><td class="vide">Rien à signaler.</td></tr>`}</table></section></div>
+<div class="tableau"><table><tr><th>Date</th><th>E-mail</th><th>Page</th><th>Message</th></tr>${demandes || `<tr><td colspan="4" class="vide">Aucune demande pour l'instant.</td></tr>`}</table></div></section>
+<section class="boite"><h2>Journal</h2><div class="tableau"><table>${journal || `<tr><td class="vide">Rien à signaler.</td></tr>`}</table></div></section></div>
 </div></main>`;
   return gabarit(env, "Administration", CSS_ADMIN, corps, SCRIPT_ADMIN);
 }

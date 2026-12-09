@@ -6,15 +6,15 @@
 import { initialiser, historiquePret, journaliser, lireEtat, synchroniser, traiterFile } from "./moteur";
 import { DonneesAdmin, pageAdmin, pageRapport, pageSimple } from "./pages";
 import type { Env, Prospect, Rapport } from "./types";
-import CONDENSED_600 from "./polices/barlow-condensed-latin-600-normal.woff2";
-import CONDENSED_700 from "./polices/barlow-condensed-latin-700-normal.woff2";
-import BARLOW_400 from "./polices/barlow-latin-400-normal.woff2";
-import BARLOW_600 from "./polices/barlow-latin-600-normal.woff2";
+import PJS_400 from "./polices/plus-jakarta-sans-latin-400-normal.woff2";
+import PJS_600 from "./polices/plus-jakarta-sans-latin-600-normal.woff2";
+import PJS_700 from "./polices/plus-jakarta-sans-latin-700-normal.woff2";
+import PJS_800 from "./polices/plus-jakarta-sans-latin-800-normal.woff2";
 
 // Polices hébergées par le Worker (aucun appel à Google Fonts).
 const POLICES: Record<string, Uint8Array> = {
-  "barlow-condensed-latin-600-normal.woff2": CONDENSED_600, "barlow-condensed-latin-700-normal.woff2": CONDENSED_700,
-  "barlow-latin-400-normal.woff2": BARLOW_400, "barlow-latin-600-normal.woff2": BARLOW_600,
+  "plus-jakarta-sans-latin-400-normal.woff2": PJS_400, "plus-jakarta-sans-latin-600-normal.woff2": PJS_600,
+  "plus-jakarta-sans-latin-700-normal.woff2": PJS_700, "plus-jakarta-sans-latin-800-normal.woff2": PJS_800,
 };
 
 const ENTETES = {
