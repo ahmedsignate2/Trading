@@ -69,6 +69,10 @@ Workers Paid (5 $/mois) : l'offre gratuite risque de couper la synchronisation.
   une réponse sous 24 heures, à faire à la main.
 - Espace client avec rédaction du mémoire à la demande et export Word.
 
+## Design
+
+Voir `DESIGN.md`. Polices Barlow sous licence OFL (`src/polices/LICENCE-OFL.txt`).
+
 ## Développement
 
 ```bash

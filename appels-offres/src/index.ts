@@ -6,6 +6,16 @@
 import { initialiser, historiquePret, journaliser, lireEtat, synchroniser, traiterFile } from "./moteur";
 import { DonneesAdmin, pageAdmin, pageRapport, pageSimple } from "./pages";
 import type { Env, Prospect, Rapport } from "./types";
+import CONDENSED_600 from "./polices/barlow-condensed-latin-600-normal.woff2";
+import CONDENSED_700 from "./polices/barlow-condensed-latin-700-normal.woff2";
+import BARLOW_400 from "./polices/barlow-latin-400-normal.woff2";
+import BARLOW_600 from "./polices/barlow-latin-600-normal.woff2";
+
+// Polices hébergées par le Worker (aucun appel à Google Fonts).
+const POLICES: Record<string, Uint8Array> = {
+  "barlow-condensed-latin-600-normal.woff2": CONDENSED_600, "barlow-condensed-latin-700-normal.woff2": CONDENSED_700,
+  "barlow-latin-400-normal.woff2": BARLOW_400, "barlow-latin-600-normal.woff2": BARLOW_600,
+};
 
 const ENTETES = {
   "Cache-Control": "no-store", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff",
@@ -143,6 +153,11 @@ export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
     if (url.pathname === "/healthz") return new Response("ok");
+    if (url.pathname.startsWith("/polices/")) {
+      const f = POLICES[url.pathname.slice(9)];
+      return f ? new Response(f, { headers: { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=31536000, immutable",
+        "Access-Control-Allow-Origin": "*" } }) : new Response("introuvable", { status: 404 });
+    }
     if (url.pathname === "/robots.txt") return new Response("User-agent: *\nDisallow: /\n");
     try {
       await initialiser(env);
