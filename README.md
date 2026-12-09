@@ -1,5 +1,7 @@
 # Bot de trading crypto (Coinbase)
 
+> Ce dépôt contient aussi `appels-offres/` : veille des marchés publics et pages de prospection « marchés ratés » (voir `appels-offres/README.md`).
+
 Bot de swing trading en spot sur Coinbase (BTC, ETH, SOL), en bougies journalières.
 Il suit la tendance, n'achète que pour revendre plus haut (pas de vente à découvert, pas de levier)
 et applique une gestion du risque stricte.

@@ -1,0 +1,20 @@
+# Worker « appels-offres » : veille BOAMP et pages « marchés ratés »
+# Tests locaux : npm run build && npx wrangler dev
+name = "appels-offres"
+main = "dist/worker.js"
+compatibility_date = "2024-12-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "appels-offres"
+database_id = "00000000-0000-0000-0000-000000000000"   # à remplacer : npx wrangler d1 create appels-offres
+
+[vars]
+PUBLIC_URL = ""               # ex. https://appels-offres.<votre-sous-domaine>.workers.dev
+NOM_SERVICE = "Veille Marchés Publics"
+CONTACT_EMAIL = ""
+JOURS_HISTORIQUE = "30"
+SYNC_PAGES = "4"
