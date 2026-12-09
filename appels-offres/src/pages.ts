@@ -76,7 +76,17 @@ transition:transform var(--dur-fast) var(--ease-standard),background-color var(-
 .bouton.jaune{background:var(--signal);color:var(--encre)}.bouton.jaune:hover{background:var(--signal2)}
 .bouton.contour{border-color:currentColor;color:inherit;background:transparent}
 .bouton.bleu{background:var(--nuit);color:#fff}.bouton.bleu:hover{background:var(--nuit2)}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.bouton{transition:none}.bouton:hover,.bouton:active{transform:none}}`;
+/* Ombre décalée inspirée de Uiverse.io par andrew-demchenk0 (licence MIT) : le bouton « s'enfonce » au clic. */
+.bouton.relief{border-color:var(--encre);box-shadow:4px 4px 0 var(--encre);transition:transform var(--dur-fast) var(--ease-standard),box-shadow var(--dur-fast) var(--ease-standard),background-color var(--dur-base) var(--ease-standard)}
+.bouton.relief:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--encre)}
+.bouton.relief:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--encre)}
+.fleche{display:inline-block;transition:transform var(--dur-base) var(--ease-standard)}
+.bouton:hover .fleche{transform:translateX(4px)}
+.bouton[aria-busy=true]{cursor:progress;opacity:.92}
+/* Spinner inspiré de Uiverse.io par mrhyddenn (licence MIT). */
+.rond{width:1.15em;height:1.15em;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;animation:tourner 1s linear infinite}
+@keyframes tourner{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.bouton,.fleche{transition:none}.bouton:hover,.bouton:active,.bouton.relief:hover,.bouton.relief:active,.bouton:hover .fleche{transform:none}.rond{animation-duration:3s}}`;
 
 const CSS_RAPPORT = `
 .barre{background:var(--nuit);color:#fff}
@@ -187,6 +197,12 @@ transition:border-color var(--dur-base) var(--ease-standard)}
 .formulaire input:focus,.formulaire textarea:focus{outline:none;border-color:var(--nuit2)}
 .formulaire .bouton{width:100%}.formulaire .mention{font-size:.9rem;color:var(--gris)}
 .piege{position:absolute;left:-5000px}
+/* Étiquette posée sur le cadre, inspirée de Uiverse.io par kamehame-ha (licence MIT). */
+.cadre{display:grid}
+.formulaire .cadre>label{display:block;justify-self:start;position:relative;top:.7rem;margin-left:.7rem;padding:0 .4rem;background:var(--papier);font-weight:700;font-size:.95rem;color:var(--nuit);z-index:1}
+.formulaire .cadre>label span{font-weight:400;font-size:inherit}
+.cadre input,.cadre textarea{padding-top:1.05rem}
+.cadre:focus-within>label{color:var(--nuit2)}
 
 footer.pied-page{background:#0b1f35;color:#b9c6d6;padding:2.5rem 0 7rem;font-size:.93rem;line-height:1.6}
 footer.pied-page .conteneur{display:grid;gap:.8rem}footer.pied-page a{color:#fff}
@@ -267,6 +283,11 @@ b.addEventListener('click',function(){var r=f.classList.toggle('replie');b.setAt
 // Barre d'action mobile : masquée quand le formulaire est à l'écran.
 var bm=document.querySelector('.barre-mobile'),ess=document.getElementById('essai');
 if(bm&&ess&&'IntersectionObserver' in window){new IntersectionObserver(function(e){bm.classList.toggle('cachee',e[0].isIntersecting);}).observe(ess);}
+// Envoi : le bouton affiche un spinner et ne peut pas être cliqué deux fois.
+var fo=document.querySelector('.formulaire');
+if(fo){fo.addEventListener('submit',function(ev){var bt=fo.querySelector('button[type=submit]');
+if(bt.getAttribute('aria-busy')==='true'){ev.preventDefault();return;}
+bt.setAttribute('aria-busy','true');bt.innerHTML='<span class="rond" aria-hidden="true"></span> Envoi en cours…';});}
 `;
 
 export function pageRapport(env: Env, p: Prospect, r: Rapport, action: string, maintenant = new Date().toISOString()): string {
@@ -290,7 +311,7 @@ export function pageRapport(env: Env, p: Prospect, r: Rapport, action: string, m
 <h1 data-cinetique aria-label="${esc(chiffre + " " + suite)}"><span class="chiffre" data-mots>${esc(chiffre)}</span><span data-mots>${esc(suite)}</span></h1>
 <p class="contexte apres">${n ? `${n} ${pluriel(n, "marché retenu", "marchés retenus")} parmi les ${r.annonces_lues} avis publiés au BOAMP dans vos départements (${esc(zone)}).` : `Nous avons lu les ${r.annonces_lues} avis publiés au BOAMP dans vos départements (${esc(zone)}) : aucun ne correspondait à votre métier.`}</p>
 ${ouverts.length ? `<p class="ouverts apres">${ouverts.length === 1 ? "Un de ces marchés est encore ouvert : vous pouvez y répondre." : `${ouverts.length} de ces marchés sont encore ouverts : vous pouvez y répondre.`}</p>` : ""}
-<div class="actions apres"><a class="bouton jaune" href="#essai">Recevoir mes marchés chaque matin</a>
+<div class="actions apres"><a class="bouton jaune relief" href="#essai">Recevoir mes marchés chaque matin <span class="fleche" aria-hidden="true">→</span></a>
 ${n ? `<a class="bouton contour" href="#marches">Voir les ${n} marchés</a>` : ""}</div>
 <p class="precision apres">Avis du ${esc(dateLongue(r.du))} au ${esc(dateLongue(r.au))}.${r.sans_montant && r.montant_total > 0 ? ` Le total ne compte que les montants publiés : ${r.sans_montant} ${pluriel(r.sans_montant, "marché n'en indique", "marchés n'en indiquent")} pas.` : ""}</p></div>
 ${vedette ? `<div class="vedette" aria-label="Le marché le plus proche de votre activité">${panneau(vedette, aujourdhui, true)}<div class="poteaux" aria-hidden="true"><span></span><span></span></div></div>` : ""}
@@ -338,10 +359,10 @@ ${apercuMail.length ? `<div class="mail" aria-label="Exemple d'e-mail du matin">
 <div><h2>Essayez 30 jours, gratuitement</h2>
 <ul class="promesses"><li>${COCHE}Sans engagement</li><li>${COCHE}Sans carte bancaire</li><li>${COCHE}Un premier mémoire offert</li></ul></div>
 <form class="formulaire" method="post" action="${esc(action)}">
-<label>Votre adresse e-mail<input type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email"></label>
-<label>Une précision ? <span>Métiers, départements, taille de chantier… (facultatif)</span><textarea name="message" maxlength="1000" rows="3"></textarea></label>
+<div class="cadre"><label for="essai-email">Votre adresse e-mail</label><input id="essai-email" type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email"></div>
+<div class="cadre"><label for="essai-message">Une précision ? <span>(facultatif)</span></label><textarea id="essai-message" name="message" maxlength="1000" rows="3" placeholder="Métiers, départements, taille de chantier…"></textarea></div>
 <label class="piege" aria-hidden="true">Ne pas remplir<input type="text" name="site" tabindex="-1" autocomplete="off"></label>
-<button class="bouton bleu" type="submit">Démarrer mon essai gratuit</button>
+<button class="bouton bleu relief" type="submit">Démarrer mon essai gratuit <span class="fleche" aria-hidden="true">→</span></button>
 <p class="mention">Votre adresse sert uniquement à vous envoyer les marchés. Désinscription en un clic.</p></form></div></section>`;
 
   const pied = `<footer class="pied-page"><div class="conteneur">
@@ -466,7 +487,7 @@ ${d.configManquante.length ? `<p class="alerte">Configuration manquante : ${esc(
 <option value="FOURNITURES">Fournitures</option><option value="">Tous</option></select></label>
 <label class="champ">Montant max. (€)<input name="montant_max" type="number" min="0" step="1000" placeholder="300000"></label></div>
 <label class="champ">Contact <small>E-mail ou LinkedIn, pour vous seul</small><input name="contact" maxlength="200"></label>
-<button class="bouton jaune" style="width:100%">Créer la page</button></form>
+<button class="bouton jaune relief" style="width:100%">Créer la page</button></form>
 <section class="boite"><h2>Pages</h2>${cartes || `<p class="vide">Aucun prospect pour l'instant : remplissez le formulaire.</p>`}</section></div>
 <div class="colonnes" style="grid-template-columns:1fr"><section class="boite"><h2>Demandes d'essai</h2>
 <table><tr><th>Date</th><th>E-mail</th><th>Page</th><th>Message</th></tr>${demandes || `<tr><td colspan="4" class="vide">Aucune demande pour l'instant.</td></tr>`}</table></section>

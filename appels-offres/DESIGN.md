@@ -20,3 +20,17 @@ est posé sur ses deux poteaux.
   « Copier le message ».
 
 Les états « encore ouvert » et les jours restants sont calculés à chaque visite, pas à la création de la page.
+
+## Composants repris de Uiverse.io (licence MIT)
+
+Adaptés aux couleurs, polices et tailles de la page (cibles de 44 px minimum, mouvement réduit respecté) :
+
+- **Bouton à ombre décalée** (andrew-demchenk0, « afraid-squid-51 ») : classe `.relief`, sur les appels à
+  l'action principaux. Le bouton s'enfonce au clic, la flèche glisse au survol.
+- **Étiquette posée sur le cadre** (kamehame-ha, « lovely-fly-87 ») : classe `.cadre`, formulaire d'essai.
+  L'étiquette reste visible pendant la saisie, contrairement à un simple texte d'exemple.
+- **Spinner** (mrhyddenn, « massive-newt-28 ») : classe `.rond`, affiché dans le bouton pendant l'envoi
+  du formulaire, qui ne peut plus être cliqué deux fois.
+
+Les règles d'ergonomie viennent du skill UI UX Pro Max (`.claude/skills/ui-ux-pro-max`, licence MIT) :
+`python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<recherche>" --domain ux`.
