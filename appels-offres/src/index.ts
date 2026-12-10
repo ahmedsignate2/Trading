@@ -2,6 +2,7 @@
 //  - scheduled (chaque minute) : lit les annonces du BOAMP, génère les rapports en attente
 //  - GET /r/<slug>            : page publique « marchés ratés » d'un prospect
 //  - POST /r/<slug>/essai     : demande d'essai gratuit (alerte Telegram)
+//  - POST /essai              : demande d'essai depuis la page d'accueil (site/, servie en fichiers statiques)
 //  - /admin                   : espace d'administration (mot de passe)
 import { initialiser, historiquePret, journaliser, lireEtat, synchroniser, traiterFile } from "./moteur";
 import { DonneesAdmin, pageAdmin, pageRapport, pageSimple } from "./pages";
@@ -116,6 +117,27 @@ async function admin(req: Request, env: Env, url: URL): Promise<Response> {
   return html(pageAdmin(env, d));
 }
 
+/** Demande d'essai envoyée depuis la page d'accueil (dossier site/, servi en fichiers statiques). */
+async function essaiSite(req: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
+  const origine = req.headers.get("Origin");
+  if (origine && origine !== url.origin) return new Response("interdit", { status: 403 });
+  const f = await req.formData();
+  if (String(f.get("site") ?? "")) return rediriger("/?essai=ok#essai"); // robot : on ignore
+  const champ = (n: string, max: number) => String(f.get(n) ?? "").trim().slice(0, max);
+  const email = champ("email", 200), metier = champ("metier", 200), deps = champ("departements", 200), precision = champ("message", 1000);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !metier) return rediriger("/?essai=erreur#essai");
+  const depuis = new Date(Date.now() - 3600_000).toISOString();
+  const limite = await env.DB.prepare("SELECT COUNT(*) AS total, SUM(email = ?) AS meme FROM demandes WHERE slug = 'site' AND cree_le > ?")
+    .bind(email, depuis).first<{ total: number; meme: number | null }>();
+  if ((limite?.total ?? 0) < 30 && (limite?.meme ?? 0) < 3) {
+    const message = [`Métier : ${metier}`, deps && `Départements : ${deps}`, precision].filter(Boolean).join(" · ");
+    await env.DB.prepare("INSERT INTO demandes (slug, email, message, cree_le) VALUES ('site', ?, ?, ?)")
+      .bind(email, message, new Date().toISOString()).run();
+    ctx.waitUntil(telegram(env, `🎉 Demande d'essai depuis le site\n${email}\n${message}`));
+  }
+  return rediriger("/?essai=ok#essai");
+}
+
 async function publique(req: Request, env: Env, url: URL, ctx: ExecutionContext): Promise<Response> {
   const m = /^\/r\/([a-z0-9-]+)(\/essai)?$/.exec(url.pathname);
   if (!m) return html(pageSimple(env, "Page introuvable", "Vérifiez le lien reçu."), 404);
@@ -170,6 +192,7 @@ export default {
         }
         return await admin(req, env, url);
       }
+      if (url.pathname === "/essai" && req.method === "POST") return await essaiSite(req, env, url, ctx);
       if (url.pathname === "/") return html(pageSimple(env, env.NOM_SERVICE || "Veille Marchés Publics",
         "Les marchés publics de votre métier, chaque matin dans votre boîte mail."));
       return await publique(req, env, url, ctx);

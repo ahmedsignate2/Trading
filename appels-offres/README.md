@@ -23,12 +23,15 @@ Les pages ne sont pas indexées par les moteurs de recherche, et leur adresse co
 ## Mise en ligne
 
 ```bash
+cd site && npm install && npm run build && cd ..   # page d'accueil, servie à la racine du Worker
 cd appels-offres
 npm install
 npx wrangler d1 create appels-offres   # copiez l'identifiant dans wrangler.toml (database_id)
 npm run build
 npx wrangler deploy
 ```
+
+La page d'accueil (`../site`) est servie à `/`. Son formulaire envoie à `POST /essai` : les demandes apparaissent dans l'admin avec la page « site ».
 
 Puis, dans Cloudflare → Workers & Pages → `appels-offres` → Settings → Variables and Secrets :
 

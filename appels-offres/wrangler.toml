@@ -4,6 +4,11 @@ name = "appels-offres"
 main = "dist/worker.js"
 compatibility_date = "2024-12-01"
 
+# Page d'accueil (dossier ../site, construite avec « npm run build » dans site/).
+# Les fichiers qui existent (/, /assets/…) sont servis tels quels ; tout le reste passe par le Worker.
+[assets]
+directory = "../site/dist"
+
 [triggers]
 crons = ["* * * * *"]
 
