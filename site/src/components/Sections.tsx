@@ -251,7 +251,10 @@ export function Essai() {
               Démarrer mon essai gratuit
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </button>
-            <p className="text-sm text-gray-500">Votre adresse sert uniquement à vous envoyer les marchés. Désinscription en un clic.</p>
+            <p className="text-sm text-gray-500">
+              Votre adresse sert uniquement à vous envoyer les marchés. Désinscription en un clic.{" "}
+              <a href="/mentions-legales#donnees" className="underline underline-offset-4 hover:text-white">Données personnelles</a>
+            </p>
           </form>
         )}
       </div>
@@ -266,7 +269,14 @@ export function PiedDePage() {
         <p className="max-w-2xl leading-relaxed">
           Source : avis du Bulletin officiel des annonces des marchés publics (BOAMP), données ouvertes de la DILA. Le tri, les scores et les mémoires sont produits automatiquement : vérifiez toujours l'avis officiel et le dossier de consultation avant de répondre.
         </p>
-        <p className="font-bold uppercase tracking-[0.2em] text-gray-400">{SERVICE}</p>
+        <div className="grid gap-3 md:justify-items-end">
+          <p className="font-bold uppercase tracking-[0.2em] text-gray-400">{SERVICE}</p>
+          <p>
+            <a href="/mentions-legales" className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-white">Mentions légales</a>
+            <span aria-hidden="true"> · </span>
+            <a href="mailto:support@kalyxwallet.com" className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-white">support@kalyxwallet.com</a>
+          </p>
+        </div>
       </div>
     </footer>
   );

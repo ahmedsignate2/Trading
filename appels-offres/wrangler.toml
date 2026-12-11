@@ -20,6 +20,6 @@ database_id = "00000000-0000-0000-0000-000000000000"   # à remplacer : npx wran
 [vars]
 PUBLIC_URL = ""               # ex. https://appels-offres.<votre-sous-domaine>.workers.dev
 NOM_SERVICE = "Veille Marchés Publics"
-CONTACT_EMAIL = ""
+CONTACT_EMAIL = "support@kalyxwallet.com"
 JOURS_HISTORIQUE = "30"
 SYNC_PAGES = "4"

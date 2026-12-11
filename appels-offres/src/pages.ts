@@ -388,7 +388,7 @@ ${apercuMail.length ? `<div class="matin"><div><h3>À quoi ressemble l'e-mail</h
   const pied = `<footer class="pied-page"><div class="conteneur">
 <p>Source : avis publiés au Bulletin officiel des annonces des marchés publics (BOAMP), données ouvertes de la DILA.
 Le tri, les scores et les textes sont produits automatiquement : vérifiez toujours l'avis officiel et le dossier de consultation avant de répondre.</p>
-<p>${contact ? `Contact : ${contact}. ` : ""}Vous ne souhaitez plus être contacté ? Répondez « stop » au message reçu.</p></div></footer>`;
+<p>${contact ? `Contact : ${contact}. ` : ""}Vous ne souhaitez plus être contacté ? Répondez « stop » au message reçu. <a href="/mentions-legales">Mentions légales et données personnelles</a>.</p></div></footer>`;
 
   return gabarit(env, n ? `${n} ${pluriel(n, "marché public", "marchés publics")} pour ${p.entreprise}` : `Marchés publics pour ${p.entreprise}`, CSS_RAPPORT,
     barreHaut(env, `<span class="date">Rapport du ${esc(dateLongue(r.au))}</span><a class="bouton action" href="#essai">Essai gratuit</a>`) +

@@ -4,6 +4,17 @@
 
 export const SERVICE = "Veille Marchés Publics";
 
+/** Informations légales fournies par l'éditeur. */
+export const EDITEUR = {
+  nom: "KALYX (Ahamed Signate), entrepreneur individuel",
+  siren: "130 046 865",
+  ape: "62.01Z",
+  directeur: "Ahamed Signate",
+  contact: "support@kalyxwallet.com",
+};
+
+export const HEBERGEUR = "Cloudflare, Inc. — 101 Townsend St, San Francisco, CA 94107, États-Unis — téléphone : +1 (888) 993-5273";
+
 export const LIENS = [
   { href: "#fonctionnement", label: "Fonctionnement" },
   { href: "#exemple", label: "Exemple" },

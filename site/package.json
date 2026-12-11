@@ -21,6 +21,7 @@
     "three-stdlib": "^2.36.1"
   },
   "devDependencies": {
+    "@types/node": "^20.19.43",
     "@types/react": "^18.3.32",
     "@types/react-dom": "^18.3.7",
     "@types/three": "^0.170.0",
